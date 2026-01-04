@@ -84,8 +84,8 @@
     .replace("[[inner]]", {
       match-types(spec.types)
 
-      match-vars("non-number-standard-variables", spec.non-number-standard-variables)
-      match-vars("number-standard-variables", spec.number-standard-variables)
+      match-vars("non-number-standard-variable", spec.non-number-standard-variables)
+      match-vars("number-standard-variable", spec.number-standard-variables)
       match-vars("date-variable", spec.date-variables, tag: "date")
       match-vars("name-variable", spec.name-variables, tag: "names", suffix: "} ")
       // The space after `}` is intentional. Typst has a special design/bug for the trailing suffix.

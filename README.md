@@ -49,7 +49,7 @@ Output:
 ```typc
 (
   type: ("broadcast",),
-  non-number-standard-variables: (
+  non-number-standard-variable: (
     annote: "Season 1, Episode 1.",
     archive: "Streaming Platform",
     citation-key: "key",
@@ -59,7 +59,7 @@ Output:
     title-short: "Title of Episode",
     URL: "https://example.com/",
   ),
-  number-standard-variables: (citation-number: "1"),
+  number-standard-variable: (citation-number: "1"),
   date-variable: (issued: "2161"),
   name-variable: (author: "Creator, Another contributor "),
 )
@@ -139,6 +139,10 @@ However, I seem to have found a bug of typst for nested `<group suffix="}">` in 
 **Update**: Confirmed. [Nested group's suffixes may get trimmed · Issue #411 · typst/hayagriva · GitHub](https://github.com/typst/hayagriva/issues/411)
 
 ## Changelog
+
+### (unpublished)
+
+- Rename `*-standard-variables` (plural) to `*-standard-variable` (singular) in the output, making it consistent with other fields.
 
 ### 0.0.1
 
