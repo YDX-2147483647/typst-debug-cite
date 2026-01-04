@@ -142,6 +142,7 @@ However, I seem to have found a bug of typst for nested `<group suffix="}">` in 
 
 ### (unpublished)
 
+- Support specifying extra variables in `extra-{vars,dates,names}`.
 - Rename `*-standard-variables` (plural) to `*-standard-variable` (singular) in the output, making it consistent with other fields.
 
 ### 0.0.1

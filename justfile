@@ -10,7 +10,7 @@ fmt:
     deno fmt README.md --prose-wrap preserve  
 
 # Run tests
-test: (test-one "example") (test-one "uncertain")
+test: (test-one "example") (test-one "uncertain") (test-one "extra")
 
 [private]
 test-one NAME:
