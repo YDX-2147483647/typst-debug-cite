@@ -1,6 +1,6 @@
 #import "spec.typ"
 
-#let match-type = (
+#let match-types(types) = (
   ```xml
   <text value='"type": ['/>
   <group delimiter=", ">
@@ -17,75 +17,39 @@
           <text value="[[type]]" prefix='"' suffix='"' />
         </if></choose>
         ```.text
-        spec.types.map(t => template.replace("[[type]]", t)).join()
+        types.map(t => template.replace("[[type]]", t)).join()
       },
     )
 )
 
-#let match-standard-variable(group, variables) = {
+/// `tag` can be `"text" | "date" | "names"`.
+#let match-vars(group, variables, tag: "text", suffix: " }, ") = {
   ```xml
   <text value='"[[group]]": { '/>
   <group delimiter=", ">
     [[inner]]
   </group>
-  <text value=" }, "/>
+  <text value='[[suffix]]'/>
   ```
     .text
     .replace("[[group]]", group)
-    .replace("[[inner]]", {
-      let template = ```xml
-      <text variable="[[variable]]" prefix='"[[variable]]": "' suffix='"' />
-      ```.text
-      variables.map(v => template.replace("[[variable]]", v)).join()
-    })
-}
-
-#let match-date-variable = {
-  ```xml
-  <text value='"date-variable": { '/>
-  <group delimiter=", ">
-    [[inner]]
-  </group>
-  <text value=' }, '/>
-  ```
-    .text
+    .replace("[[suffix]]", suffix)
     .replace(
       "[[inner]]",
-      spec
-        .date-variables
-        .map(
-          v => ```xml
-          <date variable="[[v]]" form="numeric" prefix='"[[v]]": "' suffix='"' />
-          ```
-            .text
-            .replace("[[v]]", v),
-        )
-        .join(),
-    )
-}
-
-#let match-name-variable = {
-  ```xml
-  <text value='"name-variable": { '/>
-  <group delimiter=", ">
-    [[inner]]
-  </group>
-  <text value='} '/>
-  ```
-    // The space after `}` is intentional. Typst has a special design/bug for the trailing suffix.
-    // https://github.com/typst/hayagriva/issues/411
-    .text
-    .replace(
-      "[[inner]]",
-      spec
-        .name-variables
-        .map(
-          v => ```xml
-          <names variable="[[v]]" prefix='"[[v]]": "' suffix='"' />
-          ```
-            .text
-            .replace("[[v]]", v),
-        )
+      variables
+        .map(v => (
+          if tag == "date" {
+            ```xml
+            <date variable="[[v]]" form="numeric" prefix='"[[v]]": "' suffix='"' />
+            ```.text
+          } else {
+            ```xml
+            <TAG variable="[[v]]" prefix='"[[v]]": "' suffix='"' />
+            ```
+              .text
+              .replace("TAG", tag)
+          }
+        ).replace("[[v]]", v))
         .join(),
     )
 }
@@ -96,15 +60,12 @@
   <?xml version='1.0' encoding='utf-8'?>
   <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0">
     <info>
-      <title>Which CSL</title>
-      <id>https://typst.app/universe/package/which-csl</id>
+      <title>debug-cite</title>
+      <id>https://typst.app/universe/package/debug-cite</id>
     </info>
     <macro name="debug">
       <group prefix="{ " suffix=" }">
-        [[match-type]]
-        [[match-standard-variables]]
-        [[match-date-variable]]
-        [[match-name-variable]]
+        [[inner]]
       </group>
     </macro>
     <citation>
@@ -120,22 +81,16 @@
   </style>
   ```
     .text
-    .replace("[[match-type]]", match-type)
-    .replace(
-      "[[match-standard-variables]]",
-      (
-        match-standard-variable(
-          "non-number-standard-variables",
-          spec.non-number-standard-variables,
-        ),
-        match-standard-variable(
-          "number-standard-variables",
-          spec.number-standard-variables,
-        ),
-      ).join(),
-    )
-    .replace("[[match-date-variable]]", match-date-variable)
-    .replace("[[match-name-variable]]", match-name-variable)
+    .replace("[[inner]]", {
+      match-types(spec.types)
+
+      match-vars("non-number-standard-variables", spec.non-number-standard-variables)
+      match-vars("number-standard-variables", spec.number-standard-variables)
+      match-vars("date-variable", spec.date-variables, tag: "date")
+      match-vars("name-variable", spec.name-variables, tag: "names", suffix: "} ")
+      // The space after `}` is intentional. Typst has a special design/bug for the trailing suffix.
+      // https://github.com/typst/hayagriva/issues/411
+    })
 )
 
 #let debug-cite(key, pretty-print: true, __internal-formatter: x => x, ..args) = {
