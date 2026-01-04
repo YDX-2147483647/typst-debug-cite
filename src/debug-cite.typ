@@ -114,6 +114,10 @@
 
 #let debug-cite(
   key,
+  /// Whether to display the result as a highlighted Typst dictionary.
+  ///
+  /// This feature depends on fragile JSON parsing.
+  /// You can disable it if you meet `failed to parse JSON` error.
   pretty-print: true,
   /// List of extra variables to be inspected.
   ///

@@ -1,11 +1,13 @@
 # typst-debug-cite
 
-A snippet to debug bibliography entries by showing what CSL actually receives.
+When adding an atypical bibliography entry, it can be challenging to predict what its type and properties end up in the citation style (CSL).
 
-## Example usage
+To help you with it, this package provides a `debug-cite` function to show what CSL actually receives.
+
+## Usage
 
 ```typst
-#import "debug-cite.typ": debug-cite
+#import "@preview/debug-cite:0.0.2": debug-cite
 
 #debug-cite(<key>)
 
@@ -18,7 +20,7 @@ A snippet to debug bibliography entries by showing what CSL actually receives.
 ````typst
 #set page(height: auto, width: 300pt, margin: 15pt)
 
-#import "debug-cite.typ": debug-cite
+#import "@preview/debug-cite:0.0.2": debug-cite
 
 #debug-cite(<key>)
 
@@ -68,12 +70,39 @@ Bibliography
 [1] Creator and Another contributor, “Title of Episode,” 2161. [Online]. Available: https://example.com/
 ```
 
-## Why?
+By default, the result is displayed as a highlighted Typst dictionary. It is achieved via JSON under the hood. If you meet `error: failed to parse JSON`, you can disable pretty-print:
 
-Bibliography sources will be converted multiple times. Occasionally it is really difficult to predict which type and what variables the CSL style will receive.
+```typst
+#debug-cite(<key>, pretty-print: false)
+```
 
-Therefore, it would be helpful if we can inspect the bibliography entry.
-The [citegeist package](https://typst.app/universe/package/citegeist) tells you what biblatex thinks, and this `debug-cite` snippet tells you what citationberg thinks.
+<details>
+<summary>Details on pretty-print</summary>
+
+`debug-cite` uses a special CSL to retrieve the type and variables as JSON, and parses it in a show rule to pretty-print.
+
+However:
+
+- CSL is designed for formatting citations, notes and bibliographies, but not for generating JSON. For example, [repeated suffixes may get trimmed](https://github.com/typst/hayagriva/issues/411). It makes sense for human-readable text, but breaks JSON.
+
+  If the entry has a field containing special characters like `"},`, then pretty-printing is likely to fail.
+
+- Show rules do not match multi-paragraph content.
+
+  If the entry has a multi-line `note`, then it may trigger the following error:
+
+  ```log
+  error: failed to parse JSON (EOF while parsing a string at …)
+  ```
+
+</details>
+
+## How Typst interprets bibliography sources
+
+Bibliography sources will be converted multiple times. This makes it difficult to predict which type and what variables the CSL style will receive.
+
+Therefore, it would be helpful if we can inspect intermediate steps.
+The [citegeist package](https://typst.app/universe/package/citegeist) tells you what biblatex thinks, and `debug-cite` provided by this package tells you what citationberg thinks.
 
 Let’s take the entry type for an example.
 
@@ -113,7 +142,7 @@ csl[CSL style] --> output
 
    Here, [all biblatex’s unknown type turn into hayagriva’s `EntryType::Misc`](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/interop.rs#L215). Although hayagriva does have a `EntryType::Video` variant, `Unknown("video")` is no exception.
 
-4. Finally typst passes data to the `citationberg` crate, and typesets the biliography with a CSL style. The CSL file might leverage `<if type="…">` for conditional rendering. [The CSL specification defines 45 types](https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types), so `citationberg::taxonomy::Kind` has 45 variants.
+4. Finally typst passes data to the `citationberg` crate, and typesets the bibliography with a CSL style. The CSL file might leverage `<if type="…">` for conditional rendering. [The CSL specification defines 45 types](https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types), so `citationberg::taxonomy::Kind` has 45 variants.
 
    Guess which citationberg’s type will match hayagriva’s `EntryType::Misc`? [`Kind::Document`](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/csl/taxonomy.rs#L697), and _also_ [`Kind::Webpage` if it has `url`](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/csl/taxonomy.rs#L676).
 
@@ -125,22 +154,17 @@ csl[CSL style] --> output
 
 `(@_@)`
 
-(Test code for the above behaviour can be found at [`uncertain.typ`](./tests/uncertain.typ).)
+> The above behaviour was tested in 2025-10. The code can be found at [`uncertain.typ`](./tests/uncertain.typ).
 
-## Links and future plan
+## Links
 
-This snippet is inspired by [How to parse BibTex `@incollection` or Hayagriva `type: anthos, parent-type: anthology` entry in CSL? - #3 by DiegoCasas](https://forum.typst.app/t/how-to-parse-bibtex-incollection-or-hayagriva-type-anthos-parent-type-anthology-entry-in-csl/2997/3).
+This package is inspired by the snippet in [How to parse BibTex `@incollection` or Hayagriva `type: anthos, parent-type: anthology` entry in CSL? - #3 by DiegoCasas](https://forum.typst.app/t/how-to-parse-bibtex-incollection-or-hayagriva-type-anthos-parent-type-anthology-entry-in-csl/2997/3).
 
-It was developed while I was debugging [How do I determine which type a legislation bibentry will have in CSL?](https://forum.typst.app/t/how-do-i-determine-which-type-a-legislation-bibentry-will-have-in-csl/6481) and [Is there a way to cite TV Shows and Episodes with the MLA style?](https://forum.typst.app/t/is-there-a-way-to-cite-tv-shows-and-episodes-with-the-mla-style/6522).
-
-I may publish it as a typst package later.
-However, I seem to have found a bug of typst for nested `<group suffix="}">` in CSL. I won’t publish it until it’s further tested.
-
-**Update**: Confirmed. [Nested group's suffixes may get trimmed · Issue #411 · typst/hayagriva · GitHub](https://github.com/typst/hayagriva/issues/411)
+It was originally developed while I was debugging [How do I determine which type a legislation bibentry will have in CSL?](https://forum.typst.app/t/how-do-i-determine-which-type-a-legislation-bibentry-will-have-in-csl/6481) and [Is there a way to cite TV Shows and Episodes with the MLA style?](https://forum.typst.app/t/is-there-a-way-to-cite-tv-shows-and-episodes-with-the-mla-style/6522).
 
 ## Changelog
 
-### (unpublished)
+### 0.0.2
 
 - Support specifying extra variables in `extra-{vars,dates,names}`.
 - Rename `*-standard-variables` (plural) to `*-standard-variable` (singular) in the output, making it consistent with other fields.
