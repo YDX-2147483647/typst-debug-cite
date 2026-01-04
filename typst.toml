@@ -8,4 +8,4 @@ description = "Debug bibliography entries by showing what CSL receives."
 repository = "https://github.com/YDX-2147483647/typst-debug-cite"
 keywords = ["bibliography", "csl", "hayagriva", "biblatex", "debugging"]
 categories = ["model", "scripting", "utility"]
-compiler = "0.13"
+compiler = "0.13.0"
