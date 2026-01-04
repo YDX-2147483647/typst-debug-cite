@@ -15,7 +15,7 @@ A snippet to debug bibliography entries by showing what CSL actually receives.
 <details>
 <summary>Full code</summary>
 
-```typst
+````typst
 #set page(height: auto, width: 300pt, margin: 15pt)
 
 #import "debug-cite.typ": debug-cite
@@ -40,7 +40,7 @@ A snippet to debug bibliography entries by showing what CSL actually receives.
       author: Production company
   ```.text,
 ))
-```
+````
 
 </details>
 
@@ -70,7 +70,7 @@ Bibliography
 
 ## Why?
 
-Biliography sources will be converted multiple times. Occasionally it is really difficult to predict which type and what variables the CSL style will receive.
+Bibliography sources will be converted multiple times. Occasionally it is really difficult to predict which type and what variables the CSL style will receive.
 
 Therefore, it would be helpful if we can inspect the bibliography entry.
 The [citegeist package](https://typst.app/universe/package/citegeist) tells you what biblatex thinks, and this `debug-cite` snippet tells you what citationberg thinks.
@@ -101,34 +101,34 @@ yaml["“type: …” in *.yaml file"] <-->|identical| hayagriva
 csl[CSL style] --> output
 ```
 
-1.  We write a certain type in a BibLaTeX `*.bib` file.
+1. We write a certain type in a BibLaTeX `*.bib` file.
 
-    Say, `@video`.
+   Say, `@video`.
 
-2.  When typst loads the `*.bib` file using the `biblatex` crate, the type is classified into one of the [34 `biblatex::EntryType`s](https://github.com/typst/biblatex/blob/4ed6a780d878e76512e41ccfaa899e34f5589f04/src/mechanics.rs#L19).
+2. When typst loads the `*.bib` file using the `biblatex` crate, the type is classified into one of the [34 `biblatex::EntryType`s](https://github.com/typst/biblatex/blob/4ed6a780d878e76512e41ccfaa899e34f5589f04/src/mechanics.rs#L19).
 
-    In this case, `@video` becomes `biblatex::EntryType::Unknown("video")`.
+   In this case, `@video` becomes `biblatex::EntryType::Unknown("video")`.
 
-3.  Now typst uses the `hayagriva` crate to manage bibliography, and further converts it to one of the [30 `hayagriva::types::EntryType`s](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/types/mod.rs#L143).
+3. Now typst uses the `hayagriva` crate to manage bibliography, and further converts it to one of the [30 `hayagriva::types::EntryType`s](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/types/mod.rs#L143).
 
-    Here, [all biblatex’s unknown type turn into hayagriva’s `EntryType::Misc`](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/interop.rs#L215). Although hayagriva does have a `EntryType::Video` variant, `Unknown("video")` is no exception.
+   Here, [all biblatex’s unknown type turn into hayagriva’s `EntryType::Misc`](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/interop.rs#L215). Although hayagriva does have a `EntryType::Video` variant, `Unknown("video")` is no exception.
 
-4.  Finally typst passes data to the `citationberg` crate, and typesets the biliography with a CSL style. The CSL file might leverage `<if type="…">` for conditional rendering. [The CSL specification defines 45 types](https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types), so `citationberg::taxonomy::Kind` has 45 variants.
+4. Finally typst passes data to the `citationberg` crate, and typesets the biliography with a CSL style. The CSL file might leverage `<if type="…">` for conditional rendering. [The CSL specification defines 45 types](https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types), so `citationberg::taxonomy::Kind` has 45 variants.
 
-    Guess which citationberg’s type will match hayagriva’s `EntryType::Misc`? [`Kind::Document`](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/csl/taxonomy.rs#L697), and _also_ [`Kind::Webpage` if it has `url`](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/csl/taxonomy.rs#L676).
+   Guess which citationberg’s type will match hayagriva’s `EntryType::Misc`? [`Kind::Document`](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/csl/taxonomy.rs#L697), and _also_ [`Kind::Webpage` if it has `url`](https://github.com/typst/hayagriva/blob/799cfdcc5811894f62949a63b155878e2f30b879/src/csl/taxonomy.rs#L676).
 
-    Note that the above only applies to `*.bib`. If we use `*.yaml` instead, then there’s always a single match, which is
-    
-    - `Kind::MotionPicture` if the video does not have a parent (not an episode in a series), or
+   Note that the above only applies to `*.bib`. If we use `*.yaml` instead, then there’s always a single match, which is
 
-    - `Kind::Broadcast` if it has.
+   - `Kind::MotionPicture` if the video does not have a parent (not an episode in a series), or
+
+   - `Kind::Broadcast` if it has.
 
 `(@_@)`
 
 <details>
 <summary>Test code for the above behaviour</summary>
 
-```typst
+````typst
 #import "debug-cite.typ": debug-cite
 
 = BibTeX
@@ -173,7 +173,7 @@ csl[CSL style] --> output
     ```.text,
   ),
 ))
-```
+````
 
 </details>
 
