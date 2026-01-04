@@ -125,57 +125,7 @@ csl[CSL style] --> output
 
 `(@_@)`
 
-<details>
-<summary>Test code for the above behaviour</summary>
-
-````typst
-#import "debug-cite.typ": debug-cite
-
-= BibTeX
-#debug-cite(<youtube-bib>)
-= YAML
-#debug-cite(<youtube-yaml>)
-= YAML + parent
-#debug-cite(<youtube-yaml-parent>)
-
-#bibliography((
-  bytes(
-    ```yaml
-    youtube-yaml:
-      type: video
-      author: John Doe
-      title: How to Use BibLaTeX for Video Citations
-      date: 2025-03-15
-      url:
-        value: https://www.youtube.com/watch?v=abc123def456
-        date: 2025-10-23
-    youtube-yaml-parent:
-      type: video
-      author: John Doe
-      title: How to Use BibLaTeX for Video Citations
-      date: 2025-03-15
-      url:
-        value: https://www.youtube.com/watch?v=abc123def456
-        date: 2025-10-23
-      parent:
-        title: A list
-    ```.text,
-  ),
-  bytes(
-    ```bib
-    @video{youtube-bib,
-      author       = {John Doe},
-      title        = {How to Use BibLaTeX for Video Citations},
-      date         = {2025-03-15},
-      url          = {https://www.youtube.com/watch?v=abc123def456},
-      urldate      = {2025-10-23},
-    }
-    ```.text,
-  ),
-))
-````
-
-</details>
+(Test code for the above behaviour can be found at [`uncertain.typ`](./tests/uncertain.typ).)
 
 ## Links and future plan
 

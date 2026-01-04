@@ -1,10 +1,5 @@
-#import "../src/lib.typ": debug-cite as _debug-cite
-
-// Simplify outputs for comparison.
-#let debug-cite = _debug-cite.with(
-  __internal-formatter: x => html.script(repr(x)),
-)
-#show bibliography: none
+#import "template.typ": debug-cite, template
+#show: template
 
 #debug-cite(<key>)
 

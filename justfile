@@ -10,6 +10,10 @@ fmt:
     deno fmt README.md --prose-wrap preserve  
 
 # Run tests
-test:
-    typst compile tests/example.typ --format html --root .
-    git diff --no-index tests/example{,.ref}.html
+test: (test-one "example") (test-one "uncertain")
+
+[private]
+test-one NAME:
+    typst compile tests/{{ NAME }}.typ --format html --root .
+    git diff --no-index tests/{{ NAME }}{,.ref}.html
+    rm tests/{{ NAME }}.html
