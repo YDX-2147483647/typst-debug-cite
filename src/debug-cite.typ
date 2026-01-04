@@ -138,12 +138,15 @@
     .replace("[[match-name-variable]]", match-name-variable)
 )
 
-#let debug-cite(key, pretty-print: true, ..args) = {
+#let debug-cite(key, pretty-print: true, __internal-formatter: x => x, ..args) = {
+  // `__internal-formatter` is a function that receives the result dictionary and generates the content to be displayed.
+  // It is for HTML testing, and not meant to be used by regular end users.
+
   show: body => if pretty-print {
     // Convert the URL to plain text
     show link: it => it.body
     // Parse as JSON
-    show regex(".+"): it => json(bytes(it.text))
+    show regex(".+"): it => __internal-formatter(json(bytes(it.text)))
     body
   } else {
     body
