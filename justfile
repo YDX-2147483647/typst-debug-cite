@@ -23,4 +23,4 @@ package:
     -rm -r pkg
     mkdir -p pkg
     cp -r {typst.toml,README.md,LICENSE,src/} pkg/
-    sd --fixed-strings '](./' '](https://github.com/YDX-2147483647/typst-debug-cite/blob/main/' pkg/README.md
+    sd --fixed-strings '](./' '](https://github.com/YDX-2147483647/typst-debug-city/blob/main/' pkg/README.md
